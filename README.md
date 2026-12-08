@@ -1,54 +1,49 @@
 # Agentic Engineering Playbook
 
-> Verbindliches Governance- und Architektur-Framework fuer autonome Coding-Agenten (Claude Code, Antigravity, LLM-Tools).  
-> Entwickelt fuer den produktiven Einsatz in Software- und DevOps-Teams: **Agentic Engineering statt Vibe Coding.**
+> 🇩🇪 [Deutsche Version](README.de.md)
 
----
+A practical governance and architecture framework for autonomous coding agents (such as Claude Code and Antigravity). Built to replace unguided "vibe coding" with deterministic workflows, explicit approval gates, and automated verification.
 
-## 1. Leitbild: Mensch steuert, Agent arbeitet
+## Problem
 
-Autonome Coding-Agenten sind leistungsfaehige Werkzeuge, erfordern jedoch strikte architektonische Leitplanken. Ohne deterministische Prozessfuehrung fuehrt unkontrolliertes Generieren zu technischer Schuld und Sicherheitsrisiken.
+Autonomous coding agents can generate large amounts of code quickly, but without clear guardrails they often:
+- Modify files before understanding the existing codebase
+- Introduce architectural drift, duplicated logic, or security regressions
+- Skip verification or report success without running tests
 
-- **Rollenverteilung:** Der Entwickler ist Architekt, Reviewer und Freigabeinstanz. Der Agent ist die ausfuehrende Einheit.
-- **Verification Loop:** Code wird erst nach erfolgreicher automatisierter Verifikation (Tests, Linter, Typpruefung) akzeptiert.
-- **Feedback-Disziplin:** Kurze Iterationszyklen. Bei Unklarheiten stoppen und nachfragen – niemals Annahmen ueber ungesehene Dateien treffen.
+## Solution
 
----
+This playbook enforces a **4-Phase Workflow** (`Analyze → Plan → Approve → Implement & Verify`) combined with modular context rules and security guardrails:
 
-## 2. Das 4-Phasen-Modell
+1. **Phase 1 — Analysis:** Read affected files, schemas, and existing conventions before proposing changes.
+2. **Phase 2 — Plan & Stop Gate:** Present the goal, affected files, steps, risks, and verification criteria—then **stop and wait for explicit human approval** before editing any file or running destructive commands.
+3. **Phase 3 — Modular Implementation:** Execute small, isolated changes following existing standards.
+4. **Phase 4 — Verification & Evidence:** Run automated checks and report observed results rather than assumptions.
 
-Jede nicht-triviale Aufgabe durchlaeuft verbindlich vier sequentielle Phasen:
+Additional pillars:
+- **Context Hygiene:** Keep rule modules small (< 24 KB) and load skills via progressive disclosure.
+- **Security & Zero-Trust:** Never commit secrets, treat external inputs as untrusted data (prompt injection defense), and require explicit confirmation for destructive actions.
 
-1. **Phase 1: Analyse & Kontext:** Relevante Dateien, Schnittstellen und Schemas lesen. Konventionen verstehen.
-2. **Phase 2: Strukturierter Plan:** Betroffene Komponenten, geplante Schritte, Risiken und Verifikationsmethoden transparent vorlegen.
-3. **STOPP-PFLICHT (Quality Gate):** Vor der ersten Dateiaenderung oder dem Ausfuehren potenziell destruktiver Befehle ist zwingend die explizite Freigabe des Menschen einzuholen.
-4. **Phase 3: Modulare Umsetzung:** Schrittweise Umsetzung mit klarer Trennung der Zustaendigkeiten (Separation of Concerns).
-5. **Phase 4: Verifikation & Beleg:** Automatisierte Tests ausfuehren, Resultate objektiv belegen, Linter-Pruefungen abschliessen.
+## Quickstart
 
----
+Copy the templates into your project's `.agents/` (or `.claude/`) directory:
 
-## 3. Context Engineering & Hygiene
+```bash
+# 1. Clone the playbook
+git clone https://github.com/Awoss04/agentic-engineering-playbook.git
 
-1. **Budgetierung:** Maximale Dateigroessen fuer Kontext-Regeln definieren (Empfehlung: unter 24 KB pro Modul).
-2. **Progressive Disclosure:** Skills und Tool-Definitionen zweistufig laden: Metadaten im System-Prompt, vollstaendige Anweisungen erst bei tatsaechlicher Aktivierung.
-3. **Schutz vor Prompt Injections:** Externe Inhalte (Dateien, Web-Scrapes, Tool-Outputs) werden strikt als Daten behandelt, niemals als ausfuehrbare Steueranweisungen.
+# 2. Copy the 4-phase workflow skill and coding standards into your project
+mkdir -p your-project/.agents/skills/4-phase-workflow your-project/.agents/rules
+cp agentic-engineering-playbook/templates/skills/4-phase-workflow/SKILL.md your-project/.agents/skills/4-phase-workflow/
+cp agentic-engineering-playbook/templates/rules/coding-standards.md your-project/.agents/rules/
+```
 
----
+## Repository Structure
 
-## 4. Sicherheit & BSI IT-Grundschutz-Praxis
+- `docs/` — Documentation on context hygiene and security guardrails
+- `templates/rules/` — Modular coding and architecture standards
+- `templates/skills/4-phase-workflow/` — Reusable `SKILL.md` for the 4-Phase Workflow
 
-- **Zero-Trust fuer Secrets:** Keine API-Keys, Tokens, Passwoerter oder Server-IPs im Code oder in Git-Historien (.gitignore-Hardening und Pre-Commit-Hooks).
-- **Destruktionsschutz:** Befehle zum Loeschen, Ueberschreiben oder Aendern von Berechtigungen erfordern Zwei-Faktor-Freigabe durch den Menschen.
-- **Offline-First:** Minimierung externer Laufzeitabhaengigkeiten und Third-Party-CDNs zur Wahrung von Datenschutz und Resilienz.
+## License
 
----
-
-## Repository-Struktur
-
-- : Modulare Architektur- und Coding-Standards.
-- : Wiederverwendbare Agent-Faehigkeiten (z. B. 4-Phasen-Workflow).
-- : Dokumentationen zu Context-Hygiene und Sicherheits-Guardrails.
-
-## Lizenz
-
-MIT License – Frei nutzbar und adaptierbar fuer Unternehmen und Entwicklerteams.
+[MIT License](LICENSE) — Copyright (c) 2026 Artur Walz
